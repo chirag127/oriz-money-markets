@@ -1,9 +1,9 @@
 [submodule "ipo"]
-	path = ipo
+	path = subs/oriz-money-markets-ipo
 	url = https://github.com/chirag127/oriz-money-markets-ipo.git
 [submodule "mmi"]
-	path = mmi
+	path = subs/oriz-money-markets-mmi
 	url = https://github.com/chirag127/oriz-money-markets-mmi.git
 [submodule "nifty-signal"]
-	path = nifty-signal
+	path = subs/oriz-money-markets-nifty-signal
 	url = https://github.com/chirag127/oriz-money-markets-nifty-signal.git

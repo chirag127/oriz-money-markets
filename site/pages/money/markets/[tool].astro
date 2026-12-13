@@ -1,0 +1,66 @@
+---
+import MarketsLayout from '@/layouts/MarketsLayout.astro';
+import AdArea from '@/components/AdArea';
+import { BrokersTool } from '@/components/tools/BrokersTool';
+import { DividendTool } from '@/components/tools/DividendTool';
+import { ExpenseTool } from '@/components/tools/ExpenseTool';
+import { FactsheetTool } from '@/components/tools/FactsheetTool';
+import { OverlapTool } from '@/components/tools/OverlapTool';
+import { PortfolioLabTool } from '@/components/tools/PortfolioLabTool';
+import { RebalanceTool } from '@/components/tools/RebalanceTool';
+import { ScreenerTool } from '@/components/tools/ScreenerTool';
+import { WatchlistTool } from '@/components/tools/WatchlistTool';
+import { XirrTool } from '@/components/tools/XirrTool';
+import { GlossaryTool } from '@/components/tools/GlossaryTool';
+import { buildToolJsonLd } from '@/lib/seo';
+import { getMarketTool } from '@/lib/tools';
+import brokersData from '@/data/brokers.json';
+import assets from '@/data/portfolio-assets.json';
+import watchData from '@/data/screen-watch-stocks.json';
+import { SLEEVE_LABELS, sleeveSummary } from '@/lib/markets/factsheet';
+const SLEEVES = (assets.assets as any[]).map((a) => ({ id: a.id, name: a.name, sleeve: a.sleeve, sleeveLabel: (SLEEVE_LABELS as any)[a.sleeve] ?? a.sleeve, summary: sleeveSummary(a, assets._meta.risk_free_rate), sourceUrl: a.sourceUrl }));
+const LAB_ASSETS = (assets.assets as any[]).map((a) => ({ id: a.id, name: a.name, sleeve: a.sleeve, expectedReturn: a.expectedReturn, volatility: a.volatility }));
+
+export function getStaticPaths() {
+  return ['brokers','dividend-yield','expense-ratio','factsheet','mf-overlap','portfolio-lab','rebalance','screener','watchlist','xirr','glossary'].map((tool) => ({ params: { tool } }));
+}
+const slug = Astro.params.tool as string;
+const tool = getMarketTool(slug);
+const crumbs = [
+  { label: 'Oriz', href: 'https://oriz.in/' },
+  { label: 'Markets', href: '/' },
+  { label: tool.shortName, href: `/${slug}/` },
+];
+const jsonLd = buildToolJsonLd({ name: tool.name, description: tool.description, subpath: `/${slug}/`, crumbs, seo: tool.seo }) as unknown as Record<string, unknown>[];
+---
+<MarketsLayout title={`${tool.name} | Oriz Markets`} description={tool.description} jsonLd={jsonLd}>
+  <article class="space-y-8">
+    <nav aria-label="Breadcrumb" class="text-sm text-muted-foreground"><a href="/money/markets/" class="hover:underline">Markets</a> / {tool.shortName}</nav>
+    <header class="space-y-2">
+      <h1 class="text-3xl font-bold tracking-tight">{tool.name}</h1>
+      <p class="text-muted-foreground">{tool.tagline}</p>
+      <p class="text-xs text-muted-foreground">Runs in your browser. Nothing you type is uploaded.</p>
+    </header>
+    <section aria-label={`${tool.shortName} tool`} class="space-y-6">{slug === "brokers" && <BrokersTool client:load data={brokersData as any} />}
+      {slug === "dividend-yield" && <DividendTool client:load />}
+      {slug === "expense-ratio" && <ExpenseTool client:load />}
+      {slug === "factsheet" && <FactsheetTool client:load sleeves={SLEEVES} asOf={assets._meta.as_of} />}
+      {slug === "mf-overlap" && <OverlapTool client:load />}
+      {slug === "portfolio-lab" && <PortfolioLabTool client:load assets={LAB_ASSETS} correlations={assets.correlations as any} sleeveLabels={SLEEVE_LABELS} asOf={assets._meta.as_of} riskFree={assets._meta.risk_free_rate} />}
+      {slug === "rebalance" && <RebalanceTool client:load />}
+      {slug === "screener" && <ScreenerTool client:load />}
+      {slug === "watchlist" && <WatchlistTool client:load seeded={watchData.stocks as any} snapshotDate={watchData.ts} />}
+      {slug === "xirr" && <XirrTool client:load />}
+      {slug === "glossary" && <GlossaryTool client:load />}</section>
+    <AdArea client:idle />
+    <section aria-labelledby="how-to" class="space-y-3">
+      <h2 id="how-to" class="text-xl font-semibold">{tool.seo.howToTitle}</h2>
+      <ol class="list-decimal space-y-2 pl-5">{tool.seo.steps.map((s) => <li><span class="font-medium">{s.title}.</span> <span class="text-muted-foreground">{s.text}</span></li>)}</ol>
+    </section>
+    <section aria-labelledby="faq" class="space-y-3">
+      <h2 id="faq" class="text-xl font-semibold">Frequently asked questions</h2>
+      <dl class="space-y-4">{tool.seo.faqs.map((f) => <div><dt class="font-medium">{f.question}</dt><dd class="mt-1 text-muted-foreground">{f.answer}</dd></div>)}</dl>
+    </section>
+    <p class="rounded-lg border bg-muted/40 p-3 text-sm text-muted-foreground">Educational tools only, not SEBI-registered investment advice. Data snapshots can be out of date: check NSE, BSE, AMFI, SEBI and broker pages before you act.</p>
+  </article>
+</MarketsLayout>

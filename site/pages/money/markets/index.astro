@@ -1,0 +1,22 @@
+---
+import MarketsLayout from '@/layouts/MarketsLayout.astro';
+import { SITE } from '@/lib/seo';
+import { MARKET_GROUPS, MARKET_TOOLS } from '@/lib/tools';
+---
+<MarketsLayout title="Free Indian market tools in your browser | Oriz Markets" description={SITE.description ?? ''}>
+  <section class="space-y-3 py-4">
+    <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Free Indian market tools in your browser</h1>
+    <p class="max-w-3xl text-lg text-muted-foreground">Market mood, Nifty valuation, a 2,000-stock screener, IPO grey market premiums, broker charges and portfolio math. No sign-up. Your numbers stay on your device.</p>
+  </section>
+  {MARKET_GROUPS.map((g) => (
+    <section class="mt-8 space-y-3">
+      <h2 class="text-xl font-semibold">{g.title}</h2>
+      <p class="text-sm text-muted-foreground">{g.description}</p>
+      <ul class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {MARKET_TOOLS.filter((t) => t.group === g.id).map((t) => (
+          <li><a href={`/money/markets/${t.slug}/`} class="block h-full rounded-lg border p-4 hover:bg-muted"><span class="font-medium">{t.name}</span><span class="mt-1 block text-sm text-muted-foreground">{t.tagline}</span></a></li>
+        ))}
+      </ul>
+    </section>
+  ))}
+</MarketsLayout>

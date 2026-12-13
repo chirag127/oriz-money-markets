@@ -1,0 +1,29 @@
+---
+import '@/styles/global.css';
+import Base from '@chirag127/oriz-shell/BaseLayout.astro';
+import Footer from '@chirag127/oriz-shell/Footer.astro';
+import Header from '@chirag127/oriz-shell/Header.astro';
+import { SITE } from '@/lib/seo';
+import { MARKET_TOOLS } from '@/lib/tools';
+
+interface Props { title: string; description: string; jsonLd?: Record<string, unknown>[] }
+const { title, description, jsonLd = [] } = Astro.props;
+const nav = [
+  { label: 'Markets', href: '/money/markets/' },
+  { label: 'Screener', href: '/money/markets/screener/' },
+  { label: 'XIRR', href: '/money/markets/xirr/' },
+  { label: 'All tools', href: '/tools/' },
+];
+const tools = MARKET_TOOLS.map((t) => ({ label: t.shortName, href: `/money/markets/${t.slug}/` }));
+const more = [
+  { label: 'Privacy', href: '/money/markets/privacy/' },
+  { label: 'Source code (MIT)', href: 'https://github.com/chirag127/oriz-money-markets' },
+];
+---
+<Base title={title} description={description} siteName={SITE.name} siteUrl={SITE.url} jsonLd={jsonLd}>
+  <link slot="head" rel="icon" type="image/svg+xml" href="/money/markets/favicon.svg" />
+  <link slot="head" rel="manifest" href="/money/markets/manifest.webmanifest" />
+  <Header slot="header" name={SITE.name} homeHref="/money/markets/" section="Markets" nav={nav} />
+  <slot />
+  <Footer slot="footer" name={SITE.name} blurb={SITE.tagline} sectionTitle="Markets" links={nav} toolsTitle="Tools" tools={tools} more={more} credit="Educational tools only, not SEBI-registered investment advice." />
+</Base>

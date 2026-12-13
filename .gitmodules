@@ -7,6 +7,3 @@
 [submodule "nifty-signal"]
 	path = nifty-signal
 	url = https://github.com/chirag127/oriz-money-markets-nifty-signal.git
-[submodule "tools"]
-	path = tools
-	url = https://github.com/chirag127/oriz-money-markets-tools.git
